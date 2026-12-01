@@ -145,7 +145,7 @@ async function pickSession(provider) {
   provider.pin(pick.file);
 }
 
-function register(context, openOutside) {
+function register(context, openOutside, openWithOS) {
   const provider = new ChatFilesProvider();
   const view = vscode.window.createTreeView("openOutside.chatFiles", { treeDataProvider: provider });
   provider.view = view;
@@ -158,7 +158,10 @@ function register(context, openOutside) {
     vscode.commands.registerCommand("openOutside.latest", () => provider.pin(null)),
     vscode.commands.registerCommand("openOutside.openFolder", (x) => {
       const uri = uriOf(x);
-      if (uri) vscode.env.openExternal(uri);
+      if (!uri) return;
+      openWithOS(uri).then((ok) => {
+        if (!ok) vscode.window.showErrorMessage(`Open Outside: could not open ${uri.fsPath}`);
+      });
     }),
     vscode.commands.registerCommand("openOutside.reveal", (x) => {
       const uri = uriOf(x);
